@@ -93,6 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Initialize section-specific data dashboards regardless of animation library state
         if (targetId === 'github') {
             initGitHubDashboard();
+        } else if (targetId === 'home') {
+            ensureFeaturedVideoPlays();
         }
 
         // Initialize GSAP Animations for the new section
@@ -128,10 +130,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+    // === Featured Video Playback Helper ===
+    function ensureFeaturedVideoPlays() {
+        const featuredVideo = document.querySelector('.featured-video');
+        if (!featuredVideo) return;
+
+        featuredVideo.muted = true;
+        featuredVideo.defaultMuted = true;
+        featuredVideo.loop = true;
+        featuredVideo.playsInline = true;
+
+        if (featuredVideo.dataset.loopBound !== 'true') {
+            featuredVideo.dataset.loopBound = 'true';
+            featuredVideo.addEventListener('ended', () => {
+                featuredVideo.currentTime = 0;
+                featuredVideo.play().catch(() => {});
+            });
+            featuredVideo.addEventListener('canplay', () => {
+                if (featuredVideo.paused) {
+                    featuredVideo.play().catch(() => {});
+                }
+            });
+        }
+
+        const playPromise = featuredVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+        }
+    }
+
     // === Page Loader ===
     const pageLoader = document.getElementById('page-loader');
     
     function removeLoaderAndInit(targetId) {
+        ensureFeaturedVideoPlays();
         if (pageLoader) {
             // Display loading graphic during portfolio initialization
             setTimeout(() => {
@@ -144,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (targetId !== 'home' && document.getElementById(targetId)) {
                         navigateToSection(targetId);
                     } else {
+                        ensureFeaturedVideoPlays();
                         initAnimationsForSection('home');
                     }
                 }, 600);
@@ -152,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (targetId !== 'home' && document.getElementById(targetId)) {
                 navigateToSection(targetId);
             } else {
+                ensureFeaturedVideoPlays();
                 initAnimationsForSection('home');
             }
         }

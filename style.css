@@ -637,16 +637,20 @@ ul {
 }
 
 .video-container {
+    position: relative;
     width: 100%;
-    aspect-ratio: 16/9;
-    background: var(--zinc-900);
+    aspect-ratio: 16 / 9;
+    background: #000000;
     overflow: hidden;
 }
 
 .featured-video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    display: block;
 }
 
 .featured-info {
