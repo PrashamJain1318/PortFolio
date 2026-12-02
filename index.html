@@ -67,6 +67,7 @@
                     <li><a href="#home" class="nav-item active"><i class="fas fa-home"></i> <span>Home</span></a></li>
                     <li><a href="#projects" class="nav-item"><i class="fas fa-briefcase"></i> <span>Projects</span></a></li>
                     <li><a href="#coding" class="nav-item"><i class="fas fa-laptop-code"></i> <span>Profiles</span></a></li>
+                    <li><a href="#github" class="nav-item"><i class="fab fa-github"></i> <span>GitHub</span></a></li>
                     <li><a href="#experience" class="nav-item"><i class="fas fa-chart-line"></i> <span>Experience</span></a></li>
                     <li><a href="#tools" class="nav-item"><i class="fas fa-tools"></i> <span>Tools</span></a></li>
                     <li><a href="#about" class="nav-item"><i class="fas fa-user"></i> <span>About</span></a></li>
@@ -476,6 +477,242 @@
                     </div>
 
                     </section>
+
+                <!-- SECTION: GITHUB ACTIVITY DASHBOARD -->
+                <section id="github" class="page-section">
+                    <div class="gh-header">
+                        <div class="gh-header-main">
+                            <span class="gh-badge"><i class="fab fa-github"></i> Open Source &amp; Contributions</span>
+                            <h1 class="page-title">GitHub Activity Dashboard</h1>
+                            <p class="page-description">
+                                Developer journey, coding consistency, programming languages, and open-source contributions for
+                                <a href="https://github.com/PrashamJain1318" target="_blank" rel="noopener noreferrer" class="gh-handle-link">@PrashamJain1318</a>.
+                            </p>
+                        </div>
+                        <div class="gh-sync-controls">
+                            <span id="gh-last-updated" class="gh-last-updated"><i class="far fa-clock"></i> Syncing...</span>
+                            <button id="gh-refresh-btn" class="gh-refresh-btn" type="button" aria-label="Refresh GitHub statistics">
+                                <i class="fas fa-sync-alt"></i> <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live KPI Strip -->
+                    <div class="gh-kpi-grid" aria-label="GitHub profile summary metrics">
+                        <div class="gh-kpi-card">
+                            <div class="gh-kpi-icon"><i class="fas fa-book-bookmark"></i></div>
+                            <div>
+                                <div class="gh-kpi-label">Public Repositories</div>
+                                <div class="gh-kpi-value" id="gh-repos">--</div>
+                            </div>
+                        </div>
+                        <div class="gh-kpi-card">
+                            <div class="gh-kpi-icon"><i class="fas fa-users"></i></div>
+                            <div>
+                                <div class="gh-kpi-label">Followers</div>
+                                <div class="gh-kpi-value" id="gh-followers">--</div>
+                            </div>
+                        </div>
+                        <div class="gh-kpi-card">
+                            <div class="gh-kpi-icon"><i class="fas fa-user-plus"></i></div>
+                            <div>
+                                <div class="gh-kpi-label">Following</div>
+                                <div class="gh-kpi-value" id="gh-following">--</div>
+                            </div>
+                        </div>
+                        <div class="gh-kpi-card">
+                            <div class="gh-kpi-icon"><i class="fas fa-star"></i></div>
+                            <div>
+                                <div class="gh-kpi-label">Total Stars</div>
+                                <div class="gh-kpi-value" id="gh-stars">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 1: GitHub Overview + Contribution Streak -->
+                    <div class="gh-grid-2">
+                        <!-- Card 1: GitHub Overview -->
+                        <article class="gh-card">
+                            <div class="gh-card-header">
+                                <div class="gh-card-icon"><i class="fab fa-github"></i></div>
+                                <div>
+                                    <h2 class="gh-card-title">GitHub Overview</h2>
+                                    <p class="gh-card-subtitle">Repositories, followers, following &amp; activity metrics</p>
+                                </div>
+                            </div>
+                            <div class="gh-meta-pills" id="gh-overview-pills">
+                                <span class="gh-pill"><i class="fas fa-folder-open"></i> Repos: <strong id="gh-pill-repos">--</strong></span>
+                                <span class="gh-pill"><i class="fas fa-user-friends"></i> Followers: <strong id="gh-pill-followers">--</strong></span>
+                                <span class="gh-pill"><i class="fas fa-user-check"></i> Following: <strong id="gh-pill-following">--</strong></span>
+                            </div>
+                            <div class="gh-image-wrapper is-loading">
+                                <div class="gh-image-loader">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Loading GitHub overview stats...</span>
+                                </div>
+                                <img
+                                    src="https://github-readme-stats.vercel.app/api?username=PrashamJain1318&show_icons=true&theme=radical&hide_border=true&bg_color=18181b"
+                                    alt="GitHub Overview statistics for PrashamJain1318 showing stars, commits, pull requests, and repositories"
+                                    class="gh-stat-img"
+                                    loading="lazy"
+                                    data-gh-img="overview"
+                                />
+                                <div class="gh-image-fallback" hidden>
+                                    <i class="fas fa-chart-pie"></i>
+                                    <p>Unable to load GitHub Overview stats image right now.</p>
+                                    <div class="gh-fallback-actions">
+                                        <button type="button" class="gh-retry-btn">Retry</button>
+                                        <a href="https://github.com/PrashamJain1318" target="_blank" rel="noopener noreferrer">Open Profile</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Card 2: Contribution Streak -->
+                        <article class="gh-card">
+                            <div class="gh-card-header">
+                                <div class="gh-card-icon"><i class="fas fa-fire"></i></div>
+                                <div>
+                                    <h2 class="gh-card-title">Contribution Streak</h2>
+                                    <p class="gh-card-subtitle">Current streak, longest streak &amp; total contributions</p>
+                                </div>
+                            </div>
+                            <div class="gh-meta-pills">
+                                <span class="gh-pill"><span class="gh-dot"></span> Current Streak</span>
+                                <span class="gh-pill"><span class="gh-dot"></span> Longest Streak</span>
+                                <span class="gh-pill"><span class="gh-dot"></span> Total Contributions</span>
+                            </div>
+                            <div class="gh-image-wrapper is-loading">
+                                <div class="gh-image-loader">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Loading contribution streak...</span>
+                                </div>
+                                <img
+                                    src="https://streak-stats.demolab.com?user=PrashamJain1318&theme=radical&hide_border=true&background=18181b"
+                                    alt="GitHub Contribution Streak statistics for PrashamJain1318 showing current streak, longest streak, and total contributions"
+                                    class="gh-stat-img"
+                                    loading="lazy"
+                                    data-gh-img="streak"
+                                />
+                                <div class="gh-image-fallback" hidden>
+                                    <i class="fas fa-fire"></i>
+                                    <p>Unable to load Contribution Streak image right now.</p>
+                                    <div class="gh-fallback-actions">
+                                        <button type="button" class="gh-retry-btn">Retry</button>
+                                        <a href="https://github.com/PrashamJain1318" target="_blank" rel="noopener noreferrer">Open Profile</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Row 2: Most Used Languages + Additional Statistics -->
+                    <div class="gh-grid-2">
+                        <!-- Card 3: Most Used Languages -->
+                        <article class="gh-card">
+                            <div class="gh-card-header">
+                                <div class="gh-card-icon"><i class="fas fa-code"></i></div>
+                                <div>
+                                    <h2 class="gh-card-title">Most Used Languages</h2>
+                                    <p class="gh-card-subtitle">Dynamic programming language breakdown</p>
+                                </div>
+                            </div>
+                            <div class="gh-image-wrapper is-loading">
+                                <div class="gh-image-loader">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <span>Loading top languages...</span>
+                                </div>
+                                <img
+                                    src="https://github-readme-stats.vercel.app/api/top-langs/?username=PrashamJain1318&layout=compact&theme=radical&hide_border=true&bg_color=18181b"
+                                    alt="Most used programming languages across PrashamJain1318 GitHub repositories"
+                                    class="gh-stat-img"
+                                    loading="lazy"
+                                    data-gh-img="languages"
+                                />
+                                <div class="gh-image-fallback" hidden>
+                                    <i class="fas fa-code"></i>
+                                    <p>Unable to load Most Used Languages image right now.</p>
+                                    <div class="gh-fallback-actions">
+                                        <button type="button" class="gh-retry-btn">Retry</button>
+                                        <a href="https://github.com/PrashamJain1318?tab=repositories" target="_blank" rel="noopener noreferrer">View Repos</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Card 4: Additional Statistics (Recent Active Repositories) -->
+                        <article class="gh-card">
+                            <div class="gh-card-header">
+                                <div class="gh-card-icon"><i class="fas fa-code-branch"></i></div>
+                                <div>
+                                    <h2 class="gh-card-title">Active Repositories</h2>
+                                    <p class="gh-card-subtitle">Recently updated public repositories &amp; activity</p>
+                                </div>
+                            </div>
+                            <div id="gh-repos-loading" class="gh-repos-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Fetching latest repositories...</span>
+                            </div>
+                            <div id="gh-repos-error" class="gh-repos-state gh-repos-error" hidden>
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Could not load live repository list right now.</span>
+                                <a href="https://github.com/PrashamJain1318?tab=repositories" target="_blank" rel="noopener noreferrer">Browse on GitHub &rarr;</a>
+                            </div>
+                            <div id="gh-repos-list" class="gh-repos-list" hidden></div>
+                        </article>
+                    </div>
+
+                    <!-- Row 3: Full-Width Contribution Graph -->
+                    <article class="gh-card gh-card-full">
+                        <div class="gh-card-header gh-card-header-split">
+                            <div class="gh-card-header-left">
+                                <div class="gh-card-icon"><i class="fas fa-chart-area"></i></div>
+                                <div>
+                                    <h2 class="gh-card-title">Contribution Graph</h2>
+                                    <p class="gh-card-subtitle">Daily commit &amp; open-source contribution activity</p>
+                                </div>
+                            </div>
+                            <div class="gh-contrib-legend" aria-hidden="true">
+                                <span>Less</span>
+                                <span class="gh-legend-box level-0"></span>
+                                <span class="gh-legend-box level-1"></span>
+                                <span class="gh-legend-box level-2"></span>
+                                <span class="gh-legend-box level-3"></span>
+                                <span class="gh-legend-box level-4"></span>
+                                <span>More</span>
+                            </div>
+                        </div>
+                        <div class="gh-image-wrapper gh-graph-wrapper is-loading">
+                            <div class="gh-image-loader">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Loading GitHub contribution activity graph...</span>
+                            </div>
+                            <img
+                                src="https://github-readme-activity-graph.vercel.app/graph?username=PrashamJain1318&theme=react-dark&hide_border=true&bg_color=18181b"
+                                alt="Full-width GitHub contribution activity graph for PrashamJain1318"
+                                class="gh-stat-img gh-graph-img"
+                                loading="lazy"
+                                data-gh-img="graph"
+                            />
+                            <div class="gh-image-fallback" hidden>
+                                <i class="fas fa-chart-area"></i>
+                                <p>Unable to load Contribution Graph image right now.</p>
+                                <div class="gh-fallback-actions">
+                                    <button type="button" class="gh-retry-btn">Retry</button>
+                                    <a href="https://github.com/PrashamJain1318" target="_blank" rel="noopener noreferrer">View Activity on GitHub</a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- GitHub Profile CTA Button -->
+                    <div class="gh-cta-wrapper">
+                        <a href="https://github.com/PrashamJain1318" target="_blank" rel="noopener noreferrer" class="gh-profile-btn">
+                            <i class="fab fa-github"></i>
+                            <span>View My GitHub &rarr;</span>
+                        </a>
+                    </div>
+                </section>
 
                 <!-- SECTION: TOOLS -->
                 <section id="tools" class="page-section">

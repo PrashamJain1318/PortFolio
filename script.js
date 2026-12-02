@@ -90,6 +90,11 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleSidebar();
         }
 
+        // Initialize section-specific data dashboards regardless of animation library state
+        if (targetId === 'github') {
+            initGitHubDashboard();
+        }
+
         // Initialize GSAP Animations for the new section
         setTimeout(() => {
             initAnimationsForSection(targetId);
@@ -725,6 +730,241 @@ document.addEventListener('DOMContentLoaded', () => {
         // No fetching needed.
     }
 
+    // === GITHUB ACTIVITY DASHBOARD LOGIC ===
+    const GH_CONFIG = {
+        USERNAME: 'PrashamJain1318',
+        CACHE_KEY: 'github_dashboard_cache',
+        CACHE_TIME_KEY: 'github_dashboard_time',
+        REFRESH_INTERVAL: 30 * 60 * 1000 // 30 minutes
+    };
+
+    let githubInitialized = false;
+
+    function setupGitHubImages() {
+        const wrappers = document.querySelectorAll('#github .gh-image-wrapper');
+        wrappers.forEach(wrapper => {
+            const img = wrapper.querySelector('.gh-stat-img');
+            const fallback = wrapper.querySelector('.gh-image-fallback');
+            const retryBtn = wrapper.querySelector('.gh-retry-btn');
+            if (!img || !fallback || img.dataset.ghBound === 'true') return;
+
+            img.dataset.ghBound = 'true';
+            const baseSrc = img.getAttribute('src');
+
+            const markLoaded = () => {
+                wrapper.classList.remove('is-loading', 'is-error');
+                fallback.hidden = true;
+            };
+
+            const markError = () => {
+                wrapper.classList.remove('is-loading');
+                wrapper.classList.add('is-error');
+                fallback.hidden = false;
+            };
+
+            img.addEventListener('load', markLoaded);
+            img.addEventListener('error', markError);
+
+            if (img.complete && img.naturalWidth > 0) {
+                markLoaded();
+            }
+
+            if (retryBtn) {
+                retryBtn.addEventListener('click', () => {
+                    wrapper.classList.remove('is-error');
+                    wrapper.classList.add('is-loading');
+                    fallback.hidden = true;
+                    const separator = baseSrc.includes('?') ? '&' : '?';
+                    img.src = `${baseSrc}${separator}_t=${Date.now()}`;
+                });
+            }
+        });
+    }
+
+    function renderGitHubRepos(repos) {
+        const loadingEl = document.getElementById('gh-repos-loading');
+        const errorEl = document.getElementById('gh-repos-error');
+        const listEl = document.getElementById('gh-repos-list');
+        if (!loadingEl || !errorEl || !listEl) return;
+
+        loadingEl.hidden = true;
+        errorEl.hidden = true;
+        listEl.innerHTML = '';
+
+        const topRepos = Array.isArray(repos) ? repos.slice(0, 4) : [];
+        if (topRepos.length === 0) {
+            listEl.hidden = false;
+            const emptyMsg = document.createElement('div');
+            emptyMsg.className = 'gh-repos-state';
+            emptyMsg.textContent = 'No public repositories available.';
+            listEl.appendChild(emptyMsg);
+            return;
+        }
+
+        topRepos.forEach(repo => {
+            const item = document.createElement('a');
+            item.className = 'gh-repo-item';
+            item.href = repo.html_url || `https://github.com/${GH_CONFIG.USERNAME}`;
+            item.target = '_blank';
+            item.rel = 'noopener noreferrer';
+
+            const info = document.createElement('div');
+            info.className = 'gh-repo-info';
+
+            const name = document.createElement('div');
+            name.className = 'gh-repo-name';
+            name.textContent = repo.name || 'Repository';
+
+            const desc = document.createElement('div');
+            desc.className = 'gh-repo-desc';
+            desc.textContent = repo.description || 'Open-source repository';
+
+            info.appendChild(name);
+            info.appendChild(desc);
+
+            const meta = document.createElement('div');
+            meta.className = 'gh-repo-meta';
+
+            if (repo.language) {
+                const lang = document.createElement('span');
+                lang.className = 'gh-repo-lang';
+                const dot = document.createElement('span');
+                dot.className = 'gh-repo-lang-dot';
+                lang.appendChild(dot);
+                lang.appendChild(document.createTextNode(repo.language));
+                meta.appendChild(lang);
+            }
+
+            const stars = document.createElement('span');
+            stars.innerHTML = `<i class="fas fa-star" aria-hidden="true"></i> ${repo.stargazers_count || 0}`;
+            meta.appendChild(stars);
+
+            item.appendChild(info);
+            item.appendChild(meta);
+            listEl.appendChild(item);
+        });
+
+        listEl.hidden = false;
+    }
+
+    function renderGitHubStats(profile, repos, updateTime) {
+        const totalStars = Array.isArray(repos)
+            ? repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0)
+            : 0;
+
+        const reposVal = typeof profile.public_repos === 'number' ? profile.public_repos : 0;
+        const followersVal = typeof profile.followers === 'number' ? profile.followers : 0;
+        const followingVal = typeof profile.following === 'number' ? profile.following : 0;
+
+        const setText = (id, value) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = String(value);
+        };
+
+        setText('gh-repos', reposVal);
+        setText('gh-followers', followersVal);
+        setText('gh-following', followingVal);
+        setText('gh-stars', totalStars);
+
+        setText('gh-pill-repos', reposVal);
+        setText('gh-pill-followers', followersVal);
+        setText('gh-pill-following', followingVal);
+
+        const lastUpdatedEl = document.getElementById('gh-last-updated');
+        if (lastUpdatedEl && updateTime) {
+            const minsAgo = Math.floor((Date.now() - updateTime.getTime()) / 60000);
+            lastUpdatedEl.innerHTML = `<i class="far fa-clock"></i> ${
+                minsAgo <= 0 ? 'Updated just now' : `Updated ${minsAgo} min${minsAgo === 1 ? '' : 's'} ago`
+            }`;
+        }
+
+        renderGitHubRepos(repos);
+    }
+
+    async function initGitHubDashboard(forceRefresh = false) {
+        setupGitHubImages();
+
+        if (githubInitialized && !forceRefresh) return;
+
+        const refreshBtn = document.getElementById('gh-refresh-btn');
+        const loadingEl = document.getElementById('gh-repos-loading');
+        const errorEl = document.getElementById('gh-repos-error');
+        const listEl = document.getElementById('gh-repos-list');
+
+        if (refreshBtn && refreshBtn.dataset.initialized !== 'true') {
+            refreshBtn.dataset.initialized = 'true';
+            refreshBtn.addEventListener('click', () => initGitHubDashboard(true));
+        }
+
+        githubInitialized = true;
+
+        if (forceRefresh) {
+            document.querySelectorAll('#github .gh-image-wrapper.is-error .gh-retry-btn').forEach(btn => btn.click());
+            if (refreshBtn) {
+                refreshBtn.disabled = true;
+                refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Syncing...</span>';
+            }
+            if (loadingEl) loadingEl.hidden = false;
+            if (errorEl) errorEl.hidden = true;
+            if (listEl) listEl.hidden = true;
+        }
+
+        try {
+            const now = Date.now();
+            const cachedTime = localStorage.getItem(GH_CONFIG.CACHE_TIME_KEY);
+            const cachedData = localStorage.getItem(GH_CONFIG.CACHE_KEY);
+
+            let payload = null;
+            let updateTime = null;
+
+            if (!forceRefresh && cachedData && cachedTime && (now - parseInt(cachedTime, 10)) < GH_CONFIG.REFRESH_INTERVAL) {
+                payload = JSON.parse(cachedData);
+                updateTime = new Date(parseInt(cachedTime, 10));
+            } else {
+                const [userRes, reposRes] = await Promise.all([
+                    fetch(`https://api.github.com/users/${GH_CONFIG.USERNAME}`),
+                    fetch(`https://api.github.com/users/${GH_CONFIG.USERNAME}/repos?sort=pushed&per_page=100`)
+                ]);
+
+                if (!userRes.ok) throw new Error(`GitHub user API error: ${userRes.status}`);
+
+                const profile = await userRes.json();
+                const repos = reposRes.ok ? await reposRes.json() : [];
+
+                payload = { profile, repos };
+                updateTime = new Date();
+                localStorage.setItem(GH_CONFIG.CACHE_KEY, JSON.stringify(payload));
+                localStorage.setItem(GH_CONFIG.CACHE_TIME_KEY, updateTime.getTime().toString());
+            }
+
+            renderGitHubStats(payload.profile, payload.repos, updateTime);
+
+            if (refreshBtn) {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> <span>Sync</span>';
+            }
+        } catch (error) {
+            console.warn('Unable to fetch live GitHub API stats:', error);
+            if (loadingEl) loadingEl.hidden = true;
+            if (listEl) listEl.hidden = true;
+            if (errorEl) errorEl.hidden = false;
+
+            ['gh-repos', 'gh-followers', 'gh-following', 'gh-stars', 'gh-pill-repos', 'gh-pill-followers', 'gh-pill-following'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.textContent === '--') el.textContent = 'N/A';
+            });
+
+            const lastUpdatedEl = document.getElementById('gh-last-updated');
+            if (lastUpdatedEl) {
+                lastUpdatedEl.innerHTML = '<i class="far fa-clock"></i> Offline / cached view';
+            }
+            if (refreshBtn) {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> <span>Retry Sync</span>';
+            }
+        }
+    }
+
     // === PROFILE MODAL LOGIC ===
     const profileModal = document.getElementById('profileModal');
     const modalBackdrop = document.getElementById('modalBackdrop');
@@ -884,6 +1124,54 @@ function initAnimationsForSection(sectionId) {
                         }
                     }
                 );
+            }
+            else if (sectionId === 'github') {
+                gsap.fromTo('.gh-kpi-card',
+                    { y: 30, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.5,
+                        stagger: 0.08,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: '.gh-kpi-grid',
+                            start: "top 85%",
+                            once: true
+                        }
+                    }
+                );
+                gsap.fromTo('.gh-card',
+                    { y: 40, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.6,
+                        stagger: 0.12,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: '#github',
+                            start: "top 85%",
+                            once: true
+                        }
+                    }
+                );
+                gsap.fromTo('.gh-cta-wrapper',
+                    { y: 20, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.6,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: '.gh-cta-wrapper',
+                            start: "top 95%",
+                            once: true
+                        }
+                    }
+                );
+
+                initGitHubDashboard();
             }
             else if (sectionId === 'experience') {
                 const timelineItems = section.querySelectorAll('.timeline-item');
